@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قاعدة بيانات رسائل التاريخ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #0B0F1A;
+  --bg2:   #141929;
+  --bg3:   #1A2035;
+  --bdr:   #2A3050;
+  --acc:   #7C4A1E;
+  --acc2:  #C07830;
+  --gold:  #D4972A;
+  --gold2: #F0BA50;
+  --text:  #E8E0D0;
+  --text2: #8A8070;
+  --text3: #C8B898;
+  --r:     12px;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* ── decorative top line ── */
+.top-line {
+  height:4px;
+  background:linear-gradient(90deg,#7C4A1E,#D4972A,#F0BA50,#D4972A,#7C4A1E);
+}
+
+/* ── HEADER ── */
+.header {
+  background:linear-gradient(160deg,#1A2035 0%,#0B0F1A 100%);
+  border-bottom:1px solid var(--bdr);
+  padding:18px 20px 16px;
+  position:sticky; top:0; z-index:100;
+}
+.header-inner { max-width:880px; margin:0 auto; }
+
+.brand {
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:14px;
+}
+.brand-icon {
+  width:40px; height:40px;
+  background:linear-gradient(135deg,#7C4A1E,#D4972A);
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.brand-text h1 {
+  font-size:clamp(14px,3.5vw,20px);
+  font-weight:900; color:var(--gold2);
+  line-height:1.2;
+}
+.brand-text p {
+  font-size:11px; color:var(--text2);
+  margin-top:2px;
+}
+
+/* ── SEARCH ── */
+.srow {
+  display:flex; align-items:center;
+  background:rgba(255,255,255,.05);
+  border:1.5px solid var(--bdr);
+  border-radius:var(--r);
+  overflow:hidden;
+  transition:border-color .2s, box-shadow .2s;
+}
+.srow:focus-within {
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(212,151,42,.15);
+}
+.sico {
+  padding:0 14px; color:var(--text2); font-size:17px;
+  flex-shrink:0; display:flex; align-items:center; order:2;
+  transition:color .2s;
+}
+.srow:focus-within .sico { color:var(--gold); }
+#si {
+  flex:1; order:1; background:transparent; border:none; outline:none;
+  padding:13px 16px 13px 4px;
+  font-family:'Cairo',sans-serif; font-size:15px; color:var(--text);
+  direction:rtl; text-align:right;
+  -webkit-appearance:none; appearance:none; min-width:0;
+}
+#si::placeholder { color:var(--text2); }
+#cb {
+  order:3; background:none; border:none; cursor:pointer;
+  color:var(--text2); font-size:16px; padding:0 14px; height:46px;
+  display:none; align-items:center; justify-content:center;
+  transition:color .2s; flex-shrink:0;
+}
+#cb:hover { color:var(--text); }
+#cb.show { display:flex; }
+
+/* ── STATS ── */
+.stats {
+  max-width:880px; margin:10px auto 0; padding:0 4px;
+  font-size:12px; color:var(--text2); min-height:20px;
+}
+.stats .n { font-weight:700; color:var(--gold2); }
+
+/* ── MAIN ── */
+.main {
+  max-width:880px; margin:0 auto; padding:18px 16px 60px;
+}
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align:center; padding:56px 20px;
+  color:var(--text2); animation:fi .4s ease;
+}
+.empty .ei { font-size:52px; margin-bottom:14px; opacity:.55; }
+.empty h3 { font-size:17px; color:var(--text3); margin-bottom:8px; font-weight:700; }
+.empty p  { font-size:13px; line-height:1.8; }
+
+/* ── NO RESULTS ── */
+.nores {
+  background:rgba(180,60,40,.08);
+  border:1px solid rgba(180,60,40,.22);
+  border-radius:var(--r); padding:24px; text-align:center;
+  animation:fi .3s ease; display:none;
+}
+.nores .ni { font-size:32px; margin-bottom:10px; }
+.nores h3  { font-size:15px; color:#FF8070; font-weight:700; margin-bottom:6px; }
+.nores p   { font-size:13px; color:var(--text2); }
+
+/* ── CARDS ── */
+.rlist { display:flex; flex-direction:column; gap:10px; }
+
+.card {
+  background:var(--bg2);
+  border:1px solid var(--bdr);
+  border-radius:var(--r);
+  padding:15px 16px;
+  display:flex; gap:12px;
+  transition:border-color .2s,transform .15s,box-shadow .2s;
+  animation:si .25s ease both;
+}
+.card:hover {
+  border-color:var(--acc2);
+  transform:translateY(-1px);
+  box-shadow:0 4px 20px rgba(192,120,48,.12);
+}
+.cnum {
+  min-width:30px; height:30px;
+  background:var(--bg3); border:1px solid var(--bdr);
+  border-radius:7px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:var(--text2);
+  flex-shrink:0; margin-top:2px;
+}
+.cbody { flex:1; min-width:0; }
+.ctag {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:11px; font-weight:600;
+  padding:2px 9px; border-radius:20px; margin-bottom:7px;
+}
+.pdf { background:rgba(200,60,40,.12); color:#FF9080; border:1px solid rgba(200,60,40,.2); }
+.doc { background:rgba(124,74,30,.15); color:#E0A060; border:1px solid rgba(124,74,30,.25); }
+.cname {
+  font-size:14px; font-weight:600; color:var(--text);
+  line-height:1.65; margin-bottom:12px; word-break:break-word;
+}
+.cname mark {
+  background:rgba(212,151,42,.25); color:var(--gold2);
+  border-radius:3px; padding:0 2px;
+}
+.clink {
+  display:inline-flex; align-items:center; gap:6px;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  color:#fff; text-decoration:none;
+  padding:9px 18px; border-radius:8px;
+  font-size:13px; font-weight:700;
+  transition:opacity .2s,transform .1s;
+  -webkit-tap-highlight-color:transparent;
+}
+.clink:hover { opacity:.9; transform:scale(1.02); }
+.clink:active { opacity:.8; transform:scale(.98); }
+
+/* ── LOAD MORE ── */
+.more-wrap { text-align:center; margin-top:22px; }
+.more-btn {
+  background:var(--bg2); border:1.5px solid var(--bdr);
+  color:var(--text3); padding:12px 30px; border-radius:var(--r);
+  font-family:'Cairo',sans-serif; font-size:14px; font-weight:600;
+  cursor:pointer; transition:border-color .2s,color .2s,background .2s;
+}
+.more-btn:hover { border-color:var(--gold); color:var(--gold2); background:var(--bg3); }
+
+/* ── FOOTER ── */
+.footer {
+  text-align:center; padding:18px; color:var(--text2);
+  font-size:12px; border-top:1px solid var(--bdr); margin-top:20px;
+}
+.footer span { color:var(--gold); }
+
+/* ── ANIMATIONS ── */
+@keyframes fi { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes si { from{opacity:0;transform:translateX(10px)} to{opacity:1;transform:translateX(0)} }
+
+/* ── MOBILE ── */
+@media(max-width:600px){
+  .header{ padding:13px 14px 12px; }
+  .main{ padding:13px 12px 50px; }
+  .card{ padding:13px; gap:10px; }
+  .cname{ font-size:13px; }
+  .clink{ padding:8px 14px; font-size:12px; }
+  .brand-icon{ width:34px; height:34px; font-size:17px; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-line"></div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">📜</div>
+      <div class="brand-text">
+        <h1>قاعدة بيانات رسائل التاريخ</h1>
+        <p>كلية التربية للعلوم الإنسانية — جامعة كربلاء</p>
+      </div>
+    </div>
+    <div class="srow">
+      <input id="si" type="search"
+        placeholder="ابحث عن رسالة... (الحسنان، الجيش، تاريخية...)"
+        autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false">
+      <span class="sico">🔍</span>
+      <button id="cb" type="button" aria-label="مسح">✕</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats" id="stats">
+  إجمالي الرسائل: <span class="n">112</span>
+  &nbsp;|&nbsp; <span id="stxt">اكتب للبحث</span>
+</div>
+
+<div class="main">
+  <div class="empty" id="emp">
+    <div class="ei">📜</div>
+    <h3>ابدأ البحث</h3>
+    <p>اكتب كلمة أو أكثر من عنوان الرسالة<br>للبحث في قاعدة البيانات التاريخية</p>
+  </div>
+  <div class="nores" id="nor">
+    <div class="ni">⚠️</div>
+    <h3>لا توجد نتائج</h3>
+    <p id="nortxt"></p>
+  </div>
+  <div class="rlist" id="rl"></div>
+  <div class="more-wrap" id="mw" style="display:none">
+    <button class="more-btn" id="mb">عرض المزيد ↓</button>
+  </div>
+</div>
+
+<div class="footer">
+  قاعدة بيانات رسائل التاريخ &nbsp;|&nbsp;
+  <span>112</span> رسالة وأطروحة أكاديمية
+</div>
+
+<script>
+var D = [{"n": "الحسنان عليهما السلام في مرويات عبدالله بن عباس - دراسة تاريخية-.docx", "u": "https://docs.google.com/document/d/11nkcvj_oIve7MY_afshA5cRzlQYHlDD6/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "الحسنان عليهما السلام في مرويات عبدالله بن عباس - دراسة تاريخية- docx"}, {"n": "الحسنان عليهما السلام في مرويات عبدالله بن عباس - دراسة تاريخية-.pdf", "u": "https://drive.google.com/file/d/1l7qsevjEagSBOGp6BPAIvR6YFykjdWo0/view?usp=drivesdk", "r": "الحسنان عليهما السلام في مرويات عبدالله بن عباس - دراسة تاريخية- pdf"}, {"n": "الإمام علي بن أبي طالب \"عليه السلام\" في كتاب الفصول المهمة في معرفة الأئمة لأبن الصباغ المالكي \"ت:855ه - 1452م\".docx", "u": "https://docs.google.com/document/d/17CzMT7fQ47EjF5Errp87Z7r8pMjgmUQX/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "الامام علي بن ابي طالب عليه السلام في كتاب الفصول المهمة في معرفة الائمة لابن الصباغ المالكي ت 855ه - 1452م docx"}, {"n": "الإمام علي بن أبي طالب \"عليه السلام\" في كتاب الفصول المهمة في معرفة الأئمة لأبن الصباغ المالكي \"ت:855ه - 1452م\".pdf", "u": "https://drive.google.com/file/d/1gYm6dMsK4SQybgCFJiYffbP6spnJWjgx/view?usp=drivesdk", "r": "الامام علي بن ابي طالب عليه السلام في كتاب الفصول المهمة في معرفة الائمة لابن الصباغ المالكي ت 855ه - 1452م pdf"}, {"n": "الجيش الهمايوني السابع لولاية اليمن 1872-1918 (دراسة تأريخية).docx", "u": "https://docs.google.com/document/d/1pEkVXugcP0Rj8sVUy0yyzrdWKHPUbuWY/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "الجيش الهمايوني السابع لولاية اليمن 1872-1918 دراسة تاريخية docx"}, {"n": "الجيش الهمايوني السابع لولاية اليمن 1872-1918 (دراسة تأريخية).pdf", "u": "https://drive.google.com/file/d/1_CoMS-gX37QaVvyEu4V-9PFwSnvFX1xZ/view?usp=drivesdk", "r": "الجيش الهمايوني السابع لولاية اليمن 1872-1918 دراسة تاريخية pdf"}, {"n": "تنبيه الوسنان إلى أخبار مهدي اخر الزمان لشهاب الدين بن علي بن أحمد النوبي ت ١٠٣٧ه‍ - دراسة وتحقيق.docx", "u": "https://docs.google.com/document/d/1uUx4IZszHpzopfPBnWsQKSiY_aFte3TD/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "تنبيه الوسنان إلى اخبار مهدي اخر الزمان لشهاب الدين بن علي بن احمد النوبي ت 1037ه - دراسة وتحقيق docx"}, {"n": "تنبيه الوسنان إلى أخبار مهدي اخر الزمان لشهاب الدين بن علي بن أحمد النوبي ت ١٠٣٧ه‍ - دراسة وتحقيق.pdf", "u": "https://drive.google.com/file/d/13dTroOmd8Ei9hMrFWwJphnd8FFLRMYjt/view?usp=drivesdk", "r": "تنبيه الوسنان إلى اخبار مهدي اخر الزمان لشهاب الدين بن علي بن احمد النوبي ت 1037ه - دراسة وتحقيق pdf"}, {"n": "صورة الإمام علي (ع)    في مرويات المفسرين من الموالي , التابعين أنموذجاً.docx", "u": "https://docs.google.com/document/d/1jz-KQZVpDrfSVSQbfEc5YbtmrXQllCwA/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "صورة الامام علي ع في مرويات المفسرين من الموالي التابعين انموذجا docx"}, {"n": "التاويل_الباطني_في_المنظور_الإسماعيلي_الفاطمي.docx", "u": "https://docs.google.com/document/d/1JLSjE1woGkvDsv8C8nZFmrF9rxepnkmZ/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "التاويل الباطني في المنظور الاسماعيلي الفاطمي docx"}, {"n": "التاويل_الباطني_في_المنظور_الإسماعيلي_الفاطمي.pdf", "u": "https://drive.google.com/file/d/1yYrF7qSBPJVehN9w2KRRoTX3fUgJfOJJ/view?usp=drivesdk", "r": "التاويل الباطني في المنظور الاسماعيلي الفاطمي pdf"}, {"n": "2الزمان_والمكان_وأثرهما_على_مرويات_السيرة_النبوية_المرحلة_المكية.pdf", "u": "https://drive.google.com/file/d/1-E-wwrvktHqvknwxAG0Zo-yTL_AQUmG1/view?usp=drivesdk", "r": "2الزمان والمكان واثرهما على مرويات السيرة النبوية المرحلة المكية pdf"}, {"n": "cdهنري_غورو_ودوره_السياسي_في_سوريا_ولبنان_1919_1923.docx", "u": "https://docs.google.com/document/d/1pbzwtB7HkuKn0UmGEbjuXGTzAEKzYcN8/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "cdهنري غورو ودوره السياسي في سوريا ولبنان 1919 1923 docx"}, {"n": "cdهنري_غورو_ودوره_السياسي_في_سوريا_ولبنان_1919_1923.pdf", "u": "https://drive.google.com/file/d/1SBGwx1HvnbYPBVH9ojf8vso2-Vhg_ITl/view?usp=drivesdk", "r": "cdهنري غورو ودوره السياسي في سوريا ولبنان 1919 1923 pdf"}, {"n": "اخبار الدولة الفاطمية في كتاب.pdf", "u": "https://drive.google.com/file/d/1DQvxzMfh8ZBzgPXbAdY_NqzO9PIcrhNM/view?usp=drivesdk", "r": "اخبار الدولة الفاطمية في كتاب pdf"}, {"n": "استعانة السلطة بأئمة أهل البيت (عليهم السلام) حتى سنة (٢٥٥هـ  ٨٦٨م).pdf", "u": "https://drive.google.com/file/d/1tQoz0zKAVLlar47tlVhiQXJ4g9_F9phx/view?usp=drivesdk", "r": "استعانة السلطة بائمة اهل البيت عليهم السلام حتى سنة 255ه 868م pdf"}, {"n": "اصحاب الكساء في مرويات ام سلمى.pdf", "u": "https://drive.google.com/file/d/1yeFTvJOUduHTZVUem1-8v9lS1O-Xi4FK/view?usp=drivesdk", "r": "اصحاب الكساء في مرويات ام سلمى pdf"}, {"n": "اطروحة سيميائية الرموز والاشارات في الفكر الاسماعيلي (الفاطمي )دراسة تاريخية تحليلية.docx", "u": "https://docs.google.com/document/d/1BJkOIVSniV4K0UK1sbl2W5CxXiokhlrf/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "اطروحة سيميائية الرموز والاشارات في الفكر الاسماعيلي الفاطمي دراسة تاريخية تحليلية docx"}, {"n": "اطروحة سيميائية الرموز والاشارات في الفكر الاسماعيلي (الفاطمي )دراسة تاريخية تحليلية.pdf", "u": "https://drive.google.com/file/d/1eobigkWP-AbkkMl4T6BdGsZMNTAgffke/view?usp=drivesdk", "r": "اطروحة سيميائية الرموز والاشارات في الفكر الاسماعيلي الفاطمي دراسة تاريخية تحليلية pdf"}, {"n": "الابعاد السياسية للمسكوكات النقدية في مملكة الانباط.pdf", "u": "https://drive.google.com/file/d/1fKLKaPHxOH5G4feEYmeSFnRpQGJZp7K9/view?usp=drivesdk", "r": "الابعاد السياسية للمسكوكات النقدية في مملكة الانباط pdf"}, {"n": "الاطروحة موحدة (2).docx", "u": "https://docs.google.com/document/d/1GBdsqfmCjQKPkiRddKPhc2_XGKf9cS_c/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "الاطروحة موحدة 2 docx"}, {"n": "الامام علي بن الحسين (زين العابدين) في الفكر الاسماعيلي الفاطمي.pdf", "u": "https://drive.google.com/file/d/1tnpdmUqOumi9acur4Dd05JBMr-9vL7WQ/view?usp=drivesdk", "r": "الامام علي بن الحسين زين العابدين في الفكر الاسماعيلي الفاطمي pdf"}, {"n": "الامامة السياسية في فكر اهل البيت عليهم السلام من 114هـ حتى 203هـ.pdf", "u": "https://drive.google.com/file/d/1axrjGo2LdbvoYyBWCO8WGKudS6AXkg3u/view?usp=drivesdk", "r": "الامامة السياسية في فكر اهل البيت عليهم السلام من 114ه حتى 203ه pdf"}, {"n": "الاوضاع الاجتماعية في لواء البصرة من خلال جريدة الزوراء 1869- 1914.pdf", "u": "https://drive.google.com/file/d/1JJsWbdMwFT5PZfIgwOtDFF9dQKhJfq-x/view?usp=drivesdk", "r": "الاوضاع الاجتماعية في لواء البصرة من خلال جريدة الزوراء 1869-1914 pdf"}, {"n": "الألقاب والكنى وأوصاف التبجيل.pdf", "u": "https://drive.google.com/file/d/1lDvxyz5_eXKGwnkR0iO0TQvkqGsI63rN/view?usp=drivesdk", "r": "الالقاب والكنى واوصاف التبجيل pdf"}, {"n": "الأوضاع السياسية في بورندي 1962-2005.pdf", "u": "https://drive.google.com/file/d/16BqhY3zoqgWUwyM_8gEmhlY6N1Bin-Cl/view?usp=drivesdk", "r": "الاوضاع السياسية في بورندي 1962-2005 pdf"}, {"n": "البحرية العثمانية (1876-1918) دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1wkXeHnujOMTeoPyx8m4F8OdlDIqVA5rb/view?usp=drivesdk", "r": "البحرية العثمانية 1876-1918 دراسة تاريخية pdf"}, {"n": "البيئة الجغرافية وأثرها في حروب أمير المؤمنين علي بن أبي طالب (عليه السلام) 35_40هـ  دراسة تاريخية.docx", "u": "https://docs.google.com/document/d/1Bf_28xDpu4kj1bgOHTaYoQU2338GylgS/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "البيئة الجغرافية واثرها في حروب امير المؤمنين علي بن ابي طالب عليه السلام 35 40ه دراسة تاريخية docx"}, {"n": "البيئة الجغرافية وأثرها في حروب أمير المؤمنين علي بن أبي طالب (عليه السلام) 35_40هـ  دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1-YPP747aFUVBN3Tdg-MGvc9dhuRlQA-q/view?usp=drivesdk", "r": "البيئة الجغرافية واثرها في حروب امير المؤمنين علي بن ابي طالب عليه السلام 35 40ه دراسة تاريخية pdf"}, {"n": "التزلف للسلطة في الدولة العباسية 132 ــ 334هـ  749 ــ 945م دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/10S44b640jbTPD4krV6DPG93ifrVmfepM/view?usp=drivesdk", "r": "التزلف للسلطة في الدولة العباسية 132 334ه 749 945م دراسة تاريخية pdf"}, {"n": "التقييم التراجمي لطبقات.pdf", "u": "https://drive.google.com/file/d/1OfG7K-WHiphI5IjJwa2sZUPJTuOSQ6gm/view?usp=drivesdk", "r": "التقييم التراجمي لطبقات pdf"}, {"n": "الجرائم و عقوباتها في العصر الفاطمي للمدة (297ـ 358هـ-909-968م).docx", "u": "https://docs.google.com/document/d/10bg4w5ylfMy4LI1QVrHqiSaDtPcQ0ZeI/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "الجرائم و عقوباتها في العصر الفاطمي للمدة 297 358ه-909-968م docx"}, {"n": "الجرائم و عقوباتها في العصر الفاطمي للمدة (297ـ 358هـ-909-968م).pdf", "u": "https://drive.google.com/file/d/11Ly99eZEM7mfAl_1wExNjxJTjYUZIqyi/view?usp=drivesdk", "r": "الجرائم و عقوباتها في العصر الفاطمي للمدة 297 358ه-909-968م pdf"}, {"n": "الجوانبُ الاقتصاديةِ في كتاب (بدائعِ السِّلكِ في طبائعِ المُلكِ) لابن الازرق (ت: ٨٩٦هـ / ١٤٩١م) دراسةٌ تاريخّيةُ.docx", "u": "https://docs.google.com/document/d/1koyDpGr8ryH838oLuY8F3zhoBDW2uG3e/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "الجوانب الاقتصادية في كتاب بدائع السلك في طبائع الملك لابن الازرق ت 896ه 1491م دراسة تاريخية docx"}, {"n": "الجوانبُ الاقتصاديةِ في كتاب (بدائعِ السِّلكِ في طبائعِ المُلكِ) لابن الازرق (ت: ٨٩٦هـ / ١٤٩١م) دراسةٌ تاريخّيةُ.pdf", "u": "https://drive.google.com/file/d/13czqiwPDLU0LtV2_xXW88OUBWFyckw0C/view?usp=drivesdk", "r": "الجوانب الاقتصادية في كتاب بدائع السلك في طبائع الملك لابن الازرق ت 896ه 1491م دراسة تاريخية pdf"}, {"n": "الجوانب الاقتصادية والمالية في كتاب.pdf", "u": "https://drive.google.com/file/d/18H43lGMrVhmbhwlWY9AU6lXVug7fxQxN/view?usp=drivesdk", "r": "الجوانب الاقتصادية والمالية في كتاب pdf"}, {"n": "الجوانب الحضارية لمدينة الكوفة من خلال كتاب اخبار القضاة لوكيع ت306ه918م دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1ea0EqnLHuqOnDVWJdHF7aQ4ptBs1QuVP/view?usp=drivesdk", "r": "الجوانب الحضارية لمدينة الكوفة من خلال كتاب اخبار القضاة لوكيع ت306ه918م دراسة تاريخية pdf"}, {"n": "الجوانب السياسية والاقتصادية في كتاب جزيرة العرب قبل البعثة للمستشرق دي لاسي أوليـري.pdf", "u": "https://drive.google.com/file/d/13IlZzIyWYzNNRNhvH_xRbUIzaqZSgF6I/view?usp=drivesdk", "r": "الجوانب السياسية والاقتصادية في كتاب جزيرة العرب قبل البعثة للمستشرق دي لاسي اوليري pdf"}, {"n": "الحرب الأهلية في ناغورني- كاراباخ.pdf", "u": "https://drive.google.com/file/d/1S3GZb846gARXSIzfsSm3Q4fq2mKQx5OZ/view?usp=drivesdk", "r": "الحرب الاهلية في ناغورني- كاراباخ pdf"}, {"n": "الخلافة الفاطمية انقساماتها السياسية والمذهبية وعلاقاتها بالمذاهب الاسلامية في مصر.pdf", "u": "https://drive.google.com/file/d/1zOLZeKBpUszEv8QqKY01TzazG6t4f7uD/view?usp=drivesdk", "r": "الخلافة الفاطمية انقساماتها السياسية والمذهبية وعلاقاتها بالمذاهب الاسلامية في مصر pdf"}, {"n": "السفارة بين المسلمين والصينين.pdf", "u": "https://drive.google.com/file/d/1Ey6cTME40YgVjxjtc89ugoSti0V_zm1P/view?usp=drivesdk", "r": "السفارة بين المسلمين والصينين pdf"}, {"n": "العلاقات الحضارية بين القيروان وبلاد الشام في العصرين المرابطي والموحدي من سنة (448 هـ - 668هـ 1056م - 1269م ) دراسة تــأريخيـة.pdf", "u": "https://drive.google.com/file/d/1IKaOwkUQP3nEwyFcmvqIZU3ll2l8q9tZ/view?usp=drivesdk", "r": "العلاقات الحضارية بين القيروان وبلاد الشام في العصرين المرابطي والموحدي من سنة 448 ه - 668ه 1056م - 1269م دراسة تاريخية pdf"}, {"n": "الفراغ الروائي في مرويات السيرة النبوية  دراسة تحليلية.pdf", "u": "https://drive.google.com/file/d/1Iq9yNKAtsyjJlsbI1MdsVLekCy2tC9qb/view?usp=drivesdk", "r": "الفراغ الروائي في مرويات السيرة النبوية دراسة تحليلية pdf"}, {"n": "الفكر الإسماعيلي (الطيبي).pdf", "u": "https://drive.google.com/file/d/1bsWEsHY0z27SX4dsMzbm6dU5-uJ_CS2s/view?usp=drivesdk", "r": "الفكر الاسماعيلي الطيبي pdf"}, {"n": "القادة الصليبيون دراسة في سلوكياتهم في الحملة الصليبية الأولى حتى عام (539 هـ)دراسة تاريخية.docx", "u": "https://docs.google.com/document/d/1tXDT_qYlHYJEpnjAcSNAyUYqoD2VDpNj/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "القادة الصليبيون دراسة في سلوكياتهم في الحملة الصليبية الاولى حتى عام 539 ه دراسة تاريخية docx"}, {"n": "القادة الصليبيون دراسة في سلوكياتهم في الحملة الصليبية الأولى حتى عام (539 هـ)دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1JqzviRWg8EeFTuI3b3OvYu3o-20qQIvN/view?usp=drivesdk", "r": "القادة الصليبيون دراسة في سلوكياتهم في الحملة الصليبية الاولى حتى عام 539 ه دراسة تاريخية pdf"}, {"n": "اللورد روبرت بانكس جنكنسون ليفربول ودوره في السياسة البريطانية.pdf", "u": "https://drive.google.com/file/d/1ohA0x-n1Ut06pyrHqruCSttuAvFm4giY/view?usp=drivesdk", "r": "اللورد روبرت بانكس جنكنسون ليفربول ودوره في السياسة البريطانية pdf"}, {"n": "اللورد هنري لانسداون ودوره في السياسة البريطانية.pdf", "u": "https://drive.google.com/file/d/1ngvQviByCaZ2ES-zZXqWhZKxdgAXx6rh/view?usp=drivesdk", "r": "اللورد هنري لانسداون ودوره في السياسة البريطانية pdf"}, {"n": "اللورد وليم لامب ملبورن ودوره في السياسة البريطانية.pdf", "u": "https://drive.google.com/file/d/1IADxjjJM95tKVoxPi8-7tPg9PLsCLmqz/view?usp=drivesdk", "r": "اللورد وليم لامب ملبورن ودوره في السياسة البريطانية pdf"}, {"n": "المتغيرات_الاقتصادية_لسواحل_بلاد_الشام_ابان_الحروب_الصليبيية_رسول.docx", "u": "https://docs.google.com/document/d/1xdsSmy8nPwiI5IQ5wPXQ2XBTlucaeANp/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "المتغيرات الاقتصادية لسواحل بلاد الشام ابان الحروب الصليبية رسول docx"}, {"n": "المتغيرات_الاقتصادية_لسواحل_بلاد_الشام_ابان_الحروب_الصليبيية_رسول.pdf", "u": "https://drive.google.com/file/d/1paZJsar9sp2lkiNtnPLgT7Zm_-YuLGS-/view?usp=drivesdk", "r": "المتغيرات الاقتصادية لسواحل بلاد الشام ابان الحروب الصليبية رسول pdf"}, {"n": "المجتمع الإقطاعي في المشرق الإسلامي (41-334ه661-945م).pdf", "u": "https://drive.google.com/file/d/1XlWhHmNokLvjRfYubzvrtTpdTeI6h9zp/view?usp=drivesdk", "r": "المجتمع الاقطاعي في المشرق الاسلامي 41-334ه661-945م pdf"}, {"n": "المجموعة الاقتصادية لدول غرب أفريقيا (الإيكواس) ودورها في الحروب الأهلية (1975-2007).pdf", "u": "https://drive.google.com/file/d/16r2oERaosOXnmFmGRT_sFD3wJIG79X3H/view?usp=drivesdk", "r": "المجموعة الاقتصادية لدول غرب افريقيا الايكواس ودورها في الحروب الاهلية 1975-2007 pdf"}, {"n": "المراكز_العلمية_في_العراق_من_خلال_كتب_الرحالة_المغاربة_إبان_العصر.docx", "u": "https://docs.google.com/document/d/1pmfGRW_DY2jRVkwcCoaOHflV1aW1HkP6/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "المراكز العلمية في العراق من خلال كتب الرحالة المغاربة ابان العصر docx"}, {"n": "المراكز_العلمية_في_العراق_من_خلال_كتب_الرحالة_المغاربة_إبان_العصر.pdf", "u": "https://drive.google.com/file/d/1RW59gNu6mnfID17-0U0TjW15EkVf9iL_/view?usp=drivesdk", "r": "المراكز العلمية في العراق من خلال كتب الرحالة المغاربة ابان العصر pdf"}, {"n": "المعتقدات الدينية عند العرب قبل الإسلام في الجزيرة العربية من خلال كتاب معجم البلدان لياقوت الحموي.pdf", "u": "https://drive.google.com/file/d/10PY00s97tkfD5OaHKQ3TzwclR4wo-xFT/view?usp=drivesdk", "r": "المعتقدات الدينية عند العرب قبل الاسلام في الجزيرة العربية من خلال كتاب معجم البلدان لياقوت الحموي pdf"}, {"n": "المقاصد والدلالات التأريخية في الآيات القرآنية لبدايات.pdf", "u": "https://drive.google.com/file/d/1OSc2gOXyRVyQ_wxmqwCt2MOjifACvlhT/view?usp=drivesdk", "r": "المقاصد والدلالات التاريخية في الايات القرانية لبدايات pdf"}, {"n": "اليمين التركي دراسة في آثاره السياسية.pdf", "u": "https://drive.google.com/file/d/1gnzpCI6tJlfpKbjEizp5sZpLkN4eNvCK/view?usp=drivesdk", "r": "اليمين التركي دراسة في اثاره السياسية pdf"}, {"n": "إبراهيم بن عليّ الكفعميّ (ت 905هـ).pdf", "u": "https://drive.google.com/file/d/1TAuPQPgW9pdLVQj55EH6vYquLAaxhux1/view?usp=drivesdk", "r": "ابراهيم بن علي الكفعمي ت 905ه pdf"}, {"n": "إسكندر ميرزا ودوره العسكري والسياسي في باكستان حتى عام 1958.docx", "u": "https://docs.google.com/document/d/12i43sAAn_p6ghnow1Ban2EXPrea1Tg-c/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "اسكندر ميرزا ودوره العسكري والسياسي في باكستان حتى عام 1958 docx"}, {"n": "إسكندر ميرزا ودوره العسكري والسياسي في باكستان حتى عام 1958.pdf", "u": "https://drive.google.com/file/d/1SjugkbvMHX-s8FY8uXqfxofkvEy0xvqu/view?usp=drivesdk", "r": "اسكندر ميرزا ودوره العسكري والسياسي في باكستان حتى عام 1958 pdf"}, {"n": "إسماعيل قربان حسين بوناوالا وأثره الفكري في الدراسات الإسماعيلية الفاطمية دراسة تحليلية.pdf", "u": "https://drive.google.com/file/d/1kUAs8NM4LqHuxoKNHhuEOkseioARjhg2/view?usp=drivesdk", "r": "اسماعيل قربان حسين بوناوالا واثره الفكري في الدراسات الاسماعيلية الفاطمية دراسة تحليلية pdf"}, {"n": "أساليبُ الروايةِ في كتابِ ( المُحَدَّثُ الفاصِل بين الرَّاوي والواعي للرامهرمزي.pdf", "u": "https://drive.google.com/file/d/1-fvzla8RHn-njvh5uPm0W0KA0KmBTKAT/view?usp=drivesdk", "r": "اساليب الرواية في كتاب المحدث الفاصل بين الراوي والواعي للرامهرمزي pdf"}, {"n": "أهل البيت  (عليهم السلام ) في مؤلفات الدكتور حسن الحكيم دراسة تاريخية.docx", "u": "https://docs.google.com/document/d/132Hh-9oM_EHhhLEiFbsVqGaxUBr5qCvg/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "اهل البيت عليهم السلام في مؤلفات الدكتور حسن الحكيم دراسة تاريخية docx"}, {"n": "أهل البيت  (عليهم السلام ) في مؤلفات الدكتور حسن الحكيم دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1jmfZowVfVsgypYQLZcSBxDmjJA0pVKXa/view?usp=drivesdk", "r": "اهل البيت عليهم السلام في مؤلفات الدكتور حسن الحكيم دراسة تاريخية pdf"}, {"n": "بلاط الخلافة في كتاب التاج في أخلاق الملوك للجاحظ (ت 255هـ/868م)  ( دراسة تاريخية ).docx", "u": "https://docs.google.com/document/d/1nJYWWY51A9qUsZH_PxS9TqGUBsPBGKYh/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "بلاط الخلافة في كتاب التاج في اخلاق الملوك للجاحظ ت 255ه 868م دراسة تاريخية docx"}, {"n": "بلاط الخلافة في كتاب التاج في أخلاق الملوك للجاحظ (ت 255هـ/868م)  ( دراسة تاريخية ).pdf", "u": "https://drive.google.com/file/d/1vgiIhsMC3nc4G1CK6TvY0_vqORXp8zeh/view?usp=drivesdk", "r": "بلاط الخلافة في كتاب التاج في اخلاق الملوك للجاحظ ت 255ه 868م دراسة تاريخية pdf"}, {"n": "بلاط ملوك الدولة الساسانية في كتاب التاج في أخلاق الملوك للجاحظ (ت255هـ/868م).docx", "u": "https://docs.google.com/document/d/1N53_r_OK-WLCJnKav0EPzDIYD94OjQ-q/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "بلاط ملوك الدولة الساسانية في كتاب التاج في اخلاق الملوك للجاحظ ت255ه 868م docx"}, {"n": "بلاط ملوك الدولة الساسانية في كتاب التاج في أخلاق الملوك للجاحظ (ت255هـ/868م).pdf", "u": "https://drive.google.com/file/d/1oTbjHH7_PZo27-RS9s5kxoNpboN1olCm/view?usp=drivesdk", "r": "بلاط ملوك الدولة الساسانية في كتاب التاج في اخلاق الملوك للجاحظ ت255ه 868م pdf"}, {"n": "بناء الدولة الإسلامية في مُصنفات عُلماء القرن الرابع الهجري الفارابي(ت 339ه)أنموذجا.pdf", "u": "https://drive.google.com/file/d/1BNagq_8J-cLMEMGQHfggg6HEM9Xavbce/view?usp=drivesdk", "r": "بناء الدولة الاسلامية في مصنفات علماء القرن الرابع الهجري الفارابي ت 339ه انموذجا pdf"}, {"n": "جمعية الهلال الأحمر العثمانية (1868-1918).pdf", "u": "https://drive.google.com/file/d/1TG7xcnERnYVkmZrwezS4PfBT05NhtV3v/view?usp=drivesdk", "r": "جمعية الهلال الاحمر العثمانية 1868-1918 pdf"}, {"n": "جيمس بيوكانن ودوره السياسي في الولايات المتحدة الامريكية.pdf", "u": "https://drive.google.com/file/d/14DxbxW4HFjSRRK875qsa2Q4dQRm4yHyg/view?usp=drivesdk", "r": "جيمس بيوكانن ودوره السياسي في الولايات المتحدة الامريكية pdf"}, {"n": "حبه_بن_جوين_العرني_ومرويته_التاريخية_دراسة_تحليلية.pdf", "u": "https://drive.google.com/file/d/1TSmY2CZhauImiWrsM8aCzke004srbU6w/view?usp=drivesdk", "r": "حبه بن جوين العرني ومرويته التاريخية دراسة تحليلية pdf"}, {"n": "حركة البعثات العلمية العراقية في العهد الملكي ‏‏(1922-1958)‏.docx", "u": "https://docs.google.com/document/d/1KjbXHKyHjy_q9gUtTlsJ1s9LEk6cySCu/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "حركة البعثات العلمية العراقية في العهد الملكي 1922-1958 docx"}, {"n": "حركة البعثات العلمية العراقية في العهد الملكي ‏‏(1922-1958)‏.pdf", "u": "https://drive.google.com/file/d/1gJ3qjxGKGa72BZlPkuG3MZ9THIyuax_3/view?usp=drivesdk", "r": "حركة البعثات العلمية العراقية في العهد الملكي 1922-1958 pdf"}, {"n": "حسن الأمين ومنهجه في الكتابة التاريخية.pdf", "u": "https://drive.google.com/file/d/181ayll-a81YcL7xqX0JYrTtl7nDxJ281/view?usp=drivesdk", "r": "حسن الامين ومنهجه في الكتابة التاريخية pdf"}, {"n": "حسين فيض الله الهمداني وجهوده الفكرية في الدراسات الإسماعيلية (الفاطمية).pdf", "u": "https://drive.google.com/file/d/1afzpyGDJRhmizzrujEWp8PRCYahBpekR/view?usp=drivesdk", "r": "حسين فيض الله الهمداني وجهوده الفكرية في الدراسات الاسماعيلية الفاطمية pdf"}, {"n": "دور اهل البيت (عليهم السلام ) في مواجهة الحركات الفكرية الهدامة من (203-260هـ818-873م).pdf", "u": "https://drive.google.com/file/d/1jhAMoDqtN7gax1EL7j5sUZTeDUeLuvOR/view?usp=drivesdk", "r": "دور اهل البيت عليهم السلام في مواجهة الحركات الفكرية الهدامة من 203-260ه818-873م pdf"}, {"n": "دولة المماليك البحرية في مصر والشام ) 648 – 733 ه.pdf", "u": "https://drive.google.com/file/d/1I7nYCTVByY5A8M4-DYx7xQl5NPrRhsoT/view?usp=drivesdk", "r": "دولة المماليك البحرية في مصر والشام 648 733 ه pdf"}, {"n": "رسالة_المبعث_بعد_اللغوي_النبوي_بعد_المناقشة.docx", "u": "https://docs.google.com/document/d/15wIdyg5SOQj9ikaqjCSQIYx2ZCnlbzNd/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "رسالة المبعث بعد اللغوي النبوي بعد المناقشة docx"}, {"n": "رسالة_المبعث_بعد_اللغوي_النبوي_بعد_المناقشة.pdf", "u": "https://drive.google.com/file/d/1rNnROkg_yHBokQrlYLZ47yZ5Jx83JXPu/view?usp=drivesdk", "r": "رسالة المبعث بعد اللغوي النبوي بعد المناقشة pdf"}, {"n": "روايات السيرة النبوية في كتاب تلقيح فهوم أهل الأثر في عيون التأريخ والسير لابن الجوزي ( رسالة مهران عمار ).docx", "u": "https://docs.google.com/document/d/1wOraOfutKk1K7FUuyAlijwWR3Pqb0wDf/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "روايات السيرة النبوية في كتاب تلقيح فهوم اهل الاثر في عيون التاريخ والسير لابن الجوزي رسالة مهران عمار docx"}, {"n": "روايات_السيرة_النبوية_في_كتاب_تلقيح_فهوم_أهل_الأثر_في_عيون_التأريخ.pdf", "u": "https://drive.google.com/file/d/18BL8DcCmEm5ZSryN8M1z92uOF753Ij8r/view?usp=drivesdk", "r": "روايات السيرة النبوية في كتاب تلقيح فهوم اهل الاثر في عيون التاريخ pdf"}, {"n": "سفراء الامام المهدي  واثرهم الفكري .pdf", "u": "https://drive.google.com/file/d/1jz-o2vNuJwwTGg_V9g8_oGXNduWWaJ2G/view?usp=drivesdk", "r": "سفراء الامام المهدي واثرهم الفكري pdf"}, {"n": "سيرة الحاكم بأمر الله الفاطمي لمؤلف مجهول دراسة وتحقيق.docx", "u": "https://docs.google.com/document/d/1DPmFmAl_uK8fvPzSmTB6iGOzeDKCNblO/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "سيرة الحاكم بامر الله الفاطمي لمؤلف مجهول دراسة وتحقيق docx"}, {"n": "سيرة الحاكم بأمر الله الفاطمي لمؤلف مجهول دراسة وتحقيق.pdf", "u": "https://drive.google.com/file/d/1-Y87C-lUvdG6qeOAdaja-o1Z04FpXfhD/view?usp=drivesdk", "r": "سيرة الحاكم بامر الله الفاطمي لمؤلف مجهول دراسة وتحقيق pdf"}, {"n": "صحيفة_العالم_العربي_دراسة_في_مواقفها_من_التطورات_السياسية_العراقية.docx", "u": "https://docs.google.com/document/d/1I93041r6OeywMg5Ua8uByr0UFHVlnj4z/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "صحيفة العالم العربي دراسة في مواقفها من التطورات السياسية العراقية docx"}, {"n": "صحيفة_العالم_العربي_دراسة_في_مواقفها_من_التطورات_السياسية_العراقية.pdf", "u": "https://drive.google.com/file/d/1a95i8FABmvgt1i_Ke1LNh2lxWBGF1whb/view?usp=drivesdk", "r": "صحيفة العالم العربي دراسة في مواقفها من التطورات السياسية العراقية pdf"}, {"n": "صفقات تسليح الجيش العراقي 1958 - 1968.pdf", "u": "https://drive.google.com/file/d/1Ubs6QuQL3AGz9izON3pkPaFJQWjmUC7n/view?usp=drivesdk", "r": "صفقات تسليح الجيش العراقي 1958-1968 pdf"}, {"n": "صورة العلاقة بين القيادة والقاعدة.pdf", "u": "https://drive.google.com/file/d/11y-5R0b9gFUzx4zGB_BwDubXeIooOpi2/view?usp=drivesdk", "r": "صورة العلاقة بين القيادة والقاعدة pdf"}, {"n": "عارف تامر وأثره الفكري في الدراسات الإسماعيلية الفاطمية (دراسة تاريخية).pdf", "u": "https://drive.google.com/file/d/1O7TomX-t1BOKsM_wSNGsYwifLOPKMfot/view?usp=drivesdk", "r": "عارف تامر واثره الفكري في الدراسات الاسماعيلية الفاطمية دراسة تاريخية pdf"}, {"n": "علي رضا الركابي ودوره العسكري والسياسي في سوريا وإمارة شرقي الأردن.pdf", "u": "https://drive.google.com/file/d/14CLQUynYUPdjUTUuuGOiNoObTSukbnhK/view?usp=drivesdk", "r": "علي رضا الركابي ودوره العسكري والسياسي في سوريا وامارة شرقي الاردن pdf"}, {"n": "غاية السؤل في سيرة  الرسول لعبد الباسط الملطي القاهري(ت:920هـ)  دراسة تاريخية.docx", "u": "https://docs.google.com/document/d/1Pm2ZjdxVvivfbY7GIaX8irjD4v4kfi-I/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "غاية السؤل في سيرة الرسول لعبد الباسط الملطي القاهري ت 920ه دراسة تاريخية docx"}, {"n": "غاية السؤل في سيرة  الرسول لعبد الباسط الملطي القاهري(ت:920هـ)  دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1rk-3rmUANIu9w7mCCdTLb06wMDyzaZA4/view?usp=drivesdk", "r": "غاية السؤل في سيرة الرسول لعبد الباسط الملطي القاهري ت 920ه دراسة تاريخية pdf"}, {"n": "فضائل الزهراء (عليها السلام ).pdf", "u": "https://drive.google.com/file/d/13oEc0W6gk_VR7BxMPZ4CUctmTtRnYIlF/view?usp=drivesdk", "r": "فضائل الزهراء عليها السلام pdf"}, {"n": "مُرتكزات الأَمن الفكريّ في الدَّولة الإِسلاميَّة حتَّى عَام (11هجرية633ميلادية).pdf", "u": "https://drive.google.com/file/d/14m0_KxmhXuEkLMHZIwwrV8Az5rbC2bNr/view?usp=drivesdk", "r": "مرتكزات الامن الفكري في الدولة الاسلامية حتى عام 11هجرية633ميلادية pdf"}, {"n": "مُعَمّرُ الَقّذاِفيّ وَدَوْرُهُ في سِيَاسَةِ لِيْبيَا الدَّاخِليّةِ(1979 – 1991) .doc", "u": "https://docs.google.com/document/d/1_d7cDw2bfq6mjzNDNAHG9fZIl6ZgUXK0/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "معمر القذافي ودوره في سياسة ليبيا الداخلية 1979-1991 doc"}, {"n": "مُعَمّرُ الَقّذاِفيّ وَدَوْرُهُ في سِيَاسَةِ لِيْبيَا الدَّاخِليّةِ(1979 – 1991) .pdf", "u": "https://drive.google.com/file/d/1yyYYGtlLAf2em_69u-BM_5BiSCVHKVgO/view?usp=drivesdk", "r": "معمر القذافي ودوره في سياسة ليبيا الداخلية 1979-1991 pdf"}, {"n": "محمد بن أحمد بن عبد الله الذهلي (ت  367 هـ) ودورهُ في القضاء.pdf", "u": "https://drive.google.com/file/d/1Or_S9kTOHAGqLYgKVgCbCkWQOgxHaThE/view?usp=drivesdk", "r": "محمد بن احمد بن عبد الله الذهلي ت 367 ه ودوره في القضاء pdf"}, {"n": "مدرسة الامام الهادي (ع)وأبعادها الفكرية حتى عام ( 260هـ/ 873م) دراسة تاريخية.docx", "u": "https://docs.google.com/document/d/1CSlQBe6TTNebhjky8t_B0SwK7qqcJsV3/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "مدرسة الامام الهادي ع وابعادها الفكرية حتى عام 260ه 873م دراسة تاريخية docx"}, {"n": "مدرسة الامام الهادي (ع)وأبعادها الفكرية حتى عام ( 260هـ/ 873م) دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1pP935SEfNglFhvaIzVlpp5y7pUhMkw-N/view?usp=drivesdk", "r": "مدرسة الامام الهادي ع وابعادها الفكرية حتى عام 260ه 873م دراسة تاريخية pdf"}, {"n": "منهج الداعي إدريس عماد الدين القرشي ) 872 ه 1469 م(.pdf", "u": "https://drive.google.com/file/d/1oWbvUYSNOHFIgSrGzfvk-3aGa8onsoE9/view?usp=drivesdk", "r": "منهج الداعي ادريس عماد الدين القرشي 872 ه 1469 م pdf"}, {"n": "منهج_الدكتور_ناجي_حسن_وأثره_الفكري_في_التاريخ_الإسلامي.docx", "u": "https://docs.google.com/document/d/11ZUWnSm3wAvvkO0ZicRvRdE__PqpPRdT/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "منهج الدكتور ناجي حسن واثره الفكري في التاريخ الاسلامي docx"}, {"n": "منهج_الدكتور_ناجي_حسن_وأثره_الفكري_في_التاريخ_الإسلامي.pdf", "u": "https://drive.google.com/file/d/1xqdoo-8brUWmSlIH9Vx7l5UnGdN-OCbu/view?usp=drivesdk", "r": "منهج الدكتور ناجي حسن واثره الفكري في التاريخ الاسلامي pdf"}, {"n": "موقف دول المشرق العربي من انهيار الإتحاد السوفيتي  عام 1991م.pdf", "u": "https://drive.google.com/file/d/1dT2LzDPHzS6KzxHT3WGoGL1E9cQw5lcA/view?usp=drivesdk", "r": "موقف دول المشرق العربي من انهيار الاتحاد السوفيتي عام 1991م pdf"}, {"n": "موقف صحيفة العالـم العربي من التطورات السياسية في الـمشرق العربي  1930-1945.pdf", "u": "https://drive.google.com/file/d/1QF-CHTqqFt0r6pnLD22emqrdheQiIm5I/view?usp=drivesdk", "r": "موقف صحيفة العالم العربي من التطورات السياسية في المشرق العربي 1930-1945 pdf"}, {"n": "نمطية الحياة الريفية في الكوفة في العصر الراشدي حتى عام 41للهجرة.pdf", "u": "https://drive.google.com/file/d/1MgiMcGzXBqTFRSya3vDGCUOXwLuWBNp1/view?usp=drivesdk", "r": "نمطية الحياة الريفية في الكوفة في العصر الراشدي حتى عام 41للهجرة pdf"}, {"n": "نهضة الامام الحسين (عليه السلام) في كتاب نهاية الارب في فنون الأدب للنويري (ت ۷۳۳هـ  ۱۳۳۲م) دراسة تاريخية.pdf", "u": "https://drive.google.com/file/d/1AEfyfYWnAvnrCi0XfSjiNPOkWCJbM2MG/view?usp=drivesdk", "r": "نهضة الامام الحسين عليه السلام في كتاب نهاية الارب في فنون الادب للنويري ت 733ه 1332م دراسة تاريخية pdf"}, {"n": "هربرت صموئيل ودوره السياسي  في فلسطين وشرق الأردن (1920-1925).docx", "u": "https://docs.google.com/document/d/17JCvlIhJ10N9hqomccpaZAw55tSNlBFW/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "هربرت صموئيل ودوره السياسي في فلسطين وشرق الاردن 1920-1925 docx"}, {"n": "هربرت صموئيل ودوره السياسي  في فلسطين وشرق الأردن (1920-1925).pdf", "u": "https://drive.google.com/file/d/1GOE57sbI3Q5CGV4-uQrloVySxMAAxCJa/view?usp=drivesdk", "r": "هربرت صموئيل ودوره السياسي في فلسطين وشرق الاردن 1920-1925 pdf"}, {"n": "واثلة بن الأسقع الليثي (ت 85 هـ / 704_705) دراسة في سيرته ومروياته.docx", "u": "https://docs.google.com/document/d/11PhExobRIZjpndhh3ceNU8v3GRgRlbnT/edit?usp=drivesdk&ouid=103336352969920159655&rtpof=true&sd=true", "r": "واثلة بن الاسقع الليثي ت 85 ه 704 705 دراسة في سيرته ومروياته docx"}, {"n": "واثلة بن الأسقع الليثي (ت 85 هـ / 704_705) دراسة في سيرته ومروياته.pdf", "u": "https://drive.google.com/file/d/1XgvihxILmxKhEB3bOjp5L3bTH7xYrerZ/view?usp=drivesdk", "r": "واثلة بن الاسقع الليثي ت 85 ه 704 705 دراسة في سيرته ومروياته pdf"}];
+var PAGE=30, q='', res=[], shown=0;
+
+var si=document.getElementById('si');
+var cb=document.getElementById('cb');
+var emp=document.getElementById('emp');
+var nor=document.getElementById('nor');
+var nortxt=document.getElementById('nortxt');
+var rl=document.getElementById('rl');
+var mw=document.getElementById('mw');
+var mb=document.getElementById('mb');
+var stxt=document.getElementById('stxt');
+
+function norm(s){
+  if(!s) return '';
+  var o='';
+  for(var i=0;i<s.length;i++){
+    var c=s.charCodeAt(i);
+    if((c>=0x064B&&c<=0x065F)||c===0x0670||c===0x0640||
+       (c>=0x0610&&c<=0x061A)||(c>=0x06D6&&c<=0x06ED)) continue;
+    if(c===0x0623||c===0x0625||c===0x0622||c===0x0671){o+='ا';continue;}
+    if(c===0x0624){o+='و';continue;}
+    if(c===0x0649||c===0x0626){o+='ي';continue;}
+    o+=s[i];
+  }
+  return o.toLowerCase().trim();
+}
+
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function search(v){
+  q=v?v.trim():'';
+  var nq=norm(q);
+  cb.className=nq?'show':'';
+  if(!nq){showEmp();return;}
+  res=[];
+  for(var i=0;i<D.length;i++){
+    if(D[i].r.indexOf(nq)!==-1) res.push(D[i]);
+  }
+  shown=0;
+  if(res.length===0){showNone(q);return;}
+  stxt.textContent='وجد '+res.length+' نتيجة';
+  emp.style.display='none';
+  nor.style.display='none';
+  rl.innerHTML=''; rl.style.display='flex';
+  renderBatch();
+}
+
+function renderBatch(){
+  var batch=res.slice(shown,shown+PAGE);
+  for(var i=0;i<batch.length;i++){
+    var c=makeCard(batch[i],shown+i+1);
+    c.style.animationDelay=(i*0.03)+'s';
+    rl.appendChild(c);
+  }
+  shown+=batch.length;
+  if(shown<res.length){
+    mw.style.display='block';
+    mb.textContent='عرض المزيد ('+(res.length-shown)+' متبقية) ↓';
+  }else{ mw.style.display='none'; }
+}
+
+function makeCard(item,num){
+  var lo=item.n.toLowerCase();
+  var isPdf=lo.slice(-4)==='.pdf';
+  var isDoc=lo.slice(-5)==='.docx'||lo.slice(-4)==='.doc';
+  var tag=isPdf?'<span class="ctag pdf">📄 PDF</span>':
+          isDoc?'<span class="ctag doc">📝 Word</span>':'';
+
+  var dn=esc(item.n);
+  try{
+    var nq=norm(q), nn=norm(item.n);
+    var idx=nn.indexOf(nq);
+    if(idx!==-1){
+      var mk=new Array(item.n.length);
+      for(var x=idx;x<idx+nq.length&&x<item.n.length;x++) mk[x]=true;
+      var hl='',inM=false;
+      for(var x=0;x<item.n.length;x++){
+        if(mk[x]&&!inM){hl+='<mark>';inM=true;}
+        if(!mk[x]&&inM){hl+='</mark>';inM=false;}
+        hl+=esc(item.n[x]);
+      }
+      if(inM) hl+='</mark>';
+      dn=hl;
+    }
+  }catch(e){}
+
+  var d=document.createElement('div');
+  d.className='card';
+  d.innerHTML=
+    '<div class="cnum">'+num+'</div>'+
+    '<div class="cbody">'+
+      tag+
+      '<div class="cname">'+dn+'</div>'+
+      '<a class="clink" href="'+esc(item.u)+'" target="_blank" rel="noopener">'+
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+
+          '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>'+
+          '<polyline points="7 10 12 15 17 10"/>'+
+          '<line x1="12" y1="15" x2="12" y2="3"/>'+
+        '</svg>'+
+        ' تحميل'+
+      '</a>'+
+    '</div>';
+  return d;
+}
+
+function showEmp(){
+  emp.style.display='block'; nor.style.display='none';
+  rl.innerHTML=''; rl.style.display='flex';
+  mw.style.display='none'; stxt.textContent='اكتب للبحث';
+  res=[];shown=0;
+}
+
+function showNone(v){
+  emp.style.display='none'; rl.innerHTML='';
+  rl.style.display='none'; mw.style.display='none';
+  nor.style.display='block';
+  nortxt.textContent='لم يتم العثور على رسالة تحتوي: "'+v+'"';
+  stxt.textContent='لا توجد نتائج';
+}
+
+var tmr;
+function onInput(){
+  clearTimeout(tmr);
+  var v=si.value;
+  tmr=setTimeout(function(){search(v);},200);
+}
+
+si.addEventListener('input',onInput);
+si.addEventListener('keyup',onInput);
+si.addEventListener('change',onInput);
+
+cb.addEventListener('click',function(){
+  si.value=''; si.focus(); search('');
+});
+
+mb.addEventListener('click',function(){
+  renderBatch();
+  mb.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+</script>
+</body>
+</html>
